@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunday School Portal [የሰንበት ትምህርት ቤት]</title>
+    <style> 
+        :root {
+            --church-red: #800000;
+            --church-gold: #D4AF37;
+            --bg-body: #f8f9fc;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Nyala", sans-serif; 
+            background-color: var(--bg-body); 
+            margin: 0; padding: 0; 
+        }
+
+        header { 
+            background-color: var(--church-red); 
+            color: white; padding: 20px; 
+            text-align: center; border-bottom: 4px solid var(--church-gold);
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .top-export {
+            background: white; color: var(--church-red);
+            border: none; padding: 8px 15px; border-radius: 20px;
+            font-weight: bold; font-size: 12px; margin-top: 10px;
+            cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex; align-items: center; gap: 5px; margin-inline: auto;
+        }
+
+        main { padding: 15px; max-width: 450px; margin: auto; }
+
+        .card { 
+            background: white; padding: 25px; border-radius: 24px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 20px; 
+        }
+
+        h2 { color: var(--church-red); margin-top: 0; font-size: 1.2rem; font-weight: 800; }
+
+        label { 
+            font-size: 10px; font-weight: 700; color: #a0aec0; 
+            text-transform: uppercase; display: block; 
+            margin-bottom: 5px; margin-left: 5px; 
+        }
+
+        input, select { 
+            width: 100%; padding: 14px; border: 2px solid #edf2f7; 
+            border-radius: 12px; margin-bottom: 12px; box-sizing: border-box;
+            font-size: 14px; background: #fdfdfd;
+        }
+
+        .row { display: flex; gap: 12px; }
+        .row > div { flex: 1; }
+
+        .btn-main { 
+            width: 100%; background: var(--church-red); color: white; 
+            border: none; padding: 16px; border-radius: 14px; 
+            font-weight: bold; font-size: 15px; cursor: pointer;
+        }
+
+        .grade-divider {
+            background: #fff5f5; color: var(--church-red); padding: 8px 15px;
+            border-radius: 10px; font-weight: 800; font-size: 11px;
+            margin: 20px 0 10px 0; border-left: 4px solid var(--church-red);
+            display: flex; justify-content: space-between;
+        }
+
+        .student-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0; border-bottom: 1px solid #f7fafc;
+        }
+
+        .stu-name { font-weight: 700; font-size: 14px; color: #2d3748; }
+        .stu-meta { font-size: 11px; color: #718096; }
+
+        .badge-btn {
+            border: none; padding: 6px 12px; border-radius: 8px;
+            font-size: 10px; font-weight: bold; cursor: pointer;
+        }
+
+        .btn-in { background: var(--church-red); color: white; }
+        .btn-present { background: #e6fffa; color: #2c7a7b; border: 1px solid #b2f5ea; }
+        .btn-file { background: #f7fafc; color: #4a5568; border: 1px solid #e2e8f0; margin-left: 4px; }
+
+        #fileModal { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.6); display: none; 
+            align-items: center; justify-content: center; z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-card { background: white; width: 85%; border-radius: 30px; overflow: hidden; }
+        .modal-header { background: var(--church-red); color: white; padding: 25px; text-align: center; }
+        .modal-body { padding: 20px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div style="font-weight: bold; font-size: 1.1rem;">Sunday School Portal [የሰንበት ትምህርት ቤት]</div>
+        <button onclick="exportData()" class="top-export">📊 Export CSV [ፋይል አውጣ]</button>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2>New Registration [አዲስ ምዝገባ]</h2>
+            <form id="regForm">
+                <input type="text" id="secName" placeholder="Secular Name [የዓለም ስም]" required>
+                <input type="text" id="spiName" placeholder="Spiritual Name [የክርስትና ስም]" required>
+                
+                <div class="row">
+                    <div>
+                        <label>SS Grade [የሰንበት]</label>
+                        <select id="ssGrade" required>
+                            <option value="" disabled selected>Select Grade</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Secular Grade [የዓለም]</label>
+                        <select id="secGrade" required>
+                            <option value="" disabled selected>Select Grade</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div>
+                        <label>Age [ዕድሜ]</label>
+                        <input type="number" id="age" placeholder="Age">
+                    </div>
+                    <div>
+                        <label>Spiritual Father [የንስሐ አባት]</label>
+                        <input type="text" id="spiFather" placeholder="Abba...">
+                    </div>
+                </div>
+
+                <input type="text" id="pName" placeholder="Parent Name [የወላጅ ስም]" required>
+                <input type="tel" id="pPhone" placeholder="Phone Number [ስልክ ቁጥር]" required>
+                
+                <button type="submit" class="btn-main">Register Student [ተማሪ መዝግብ]</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Student Directory [የተማሪዎች ዝርዝር]</h2>
+            <input type="text" id="search" onkeyup="render()" placeholder="🔍 Search [ፈልግ]...">
+            <div id="masterList"></div>
+        </div>
+    </main>
+
+    <div id="fileModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="mSpiName" style="margin:0; font-style: italic;"></h3>
+                <div id="mSecName" style="font-size: 0.8rem; opacity: 0.8; margin-top: 5px;"></div>
+            </div>
+            <div class="modal-body" id="modalContent"></div>
+            <button onclick="closeModal()" class="btn-main" style="border-radius:0;">Close [ዝጋ]</button>
+        </div>
+    </div>
+
+    <script>
+        // Manually adding grades to ensure they show up immediately
+        const amGrades = ["ክፍል 1", "ክፍል 2", "ክፍል 3", "ክፍል 4", "ክፍል 5", "ክፍል 6", "ክፍል 7", "ክፍል 8", "ክፍል 9", "ክፍል 10", "ክፍል 11", "ክፍል 12"];
+        const ssDropdown = document.getElementById('ssGrade');
+        const secDropdown = document.getElementById('secGrade');
+
+        for(let i=1; i<=12; i++){
+            let optText = `Grade ${i} [${amGrades[i-1]}]`;
+            let optValue = `Grade ${i}`;
+            
+            let option1 = document.createElement("option");
+            option1.text = optText;
+            option1.value = optValue;
+            ssDropdown.add(option1);
+
+            let option2 = document.createElement("option");
+            option2.text = optText;
+            option2.value = optValue;
+            secDropdown.add(option2);
+        }
+
+        let students = JSON.parse(localStorage.getItem('church_v11')) || [];
+
+        document.getElementById('regForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            students.push({
+                id: Date.now(),
+                secName: document.getElementById('secName').value,
+                spiName: document.getElementById('spiName').value,
+                ssGrade: document.getElementById('ssGrade').value,
+                secGrade: document.getElementById('secGrade').value,
+                age: document.getElementById('age').value || '--',
+                father: document.getElementById('spiFather').value || '--',
+                parent: document.getElementById('pName').value,
+                phone: document.getElementById('pPhone').value,
+                present: false
+            });
+            localStorage.setItem('church_v11', JSON.stringify(students));
+            render();
+            e.target.reset();
+        });
+
+        function render() {
+            const query = document.getElementById('search').value.toLowerCase();
+            const list = document.getElementById('masterList');
+            list.innerHTML = '';
+            
+            const groups = {};
+            students.forEach(s => {
+                if(!groups[s.ssGrade]) groups[s.ssGrade] = [];
+                groups[s.ssGrade].push(s);
+            });
+
+            Object.keys(groups).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/))).forEach(grade => {
+                const filtered = groups[grade].filter(s => s.secName.toLowerCase().includes(query) || s.spiName.toLowerCase().includes(query));
+                if(filtered.length > 0) {
+                    list.innerHTML += `<div class="grade-divider"><span>${grade}</span><span>${filtered.length} Students</span></div>`;
+                    filtered.forEach(s => {
+                        list.innerHTML += `
+                            <div class="student-row">
+                                <div>
+                                    <div class="stu-name">${s.secName}</div>
+                                    <div class="stu-meta">${s.spiName} | <span style="color:var(--church-red)">Scl: ${s.secGrade.split(' ')[1]}</span></div>
+                                </div>
+                                <div>
+                                    <button onclick="toggle(${s.id})" class="badge-btn ${s.present ? 'btn-present' : 'btn-in'}">${s.present ? '✓ IN' : 'Check In'}</button>
+                                    <button onclick="openFile(${s.id})" class="badge-btn btn-file">File</button>
+                                </div>
+                            </div>`;
+                    });
+                }
+            });
+        }
+
+        function toggle(id) {
+            let s = students.find(x => x.id == id);
+            s.present = !s.present;
+            localStorage.setItem('church_v11', JSON.stringify(students));
+            render();
+        }
+
+        function openFile(id) {
+            let s = students.find(x => x.id == id);
+            document.getElementById('mSpiName').innerText = s.spiName;
+            document.getElementById('mSecName').innerText = s.secName;
+            document.getElementById('modalContent').innerHTML = `
+                <p><b>SS Grade:</b> ${s.ssGrade}</p>
+                <p><b>Secular Grade:</b> ${s.secGrade}</p>
+                <p><b>Father:</b> ${s.father}</p>
+                <p><b>Parent:</b> ${s.parent}</p>
+                <p><b>Phone:</b> <a href="tel:${s.phone}" style="color:var(--church-red); font-weight:bold; text-decoration:none;">${s.phone}</a></p>
+            `;
+            document.getElementById('fileModal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('fileModal').style.display = 'none'; }
+
+        function exportData() {
+            if(students.length === 0) return alert("No data to export!");
+            let csv = "Secular Name,Spiritual Name,SS Grade,Sec Grade,Phone,Present\n";
+            students.forEach(s => {
+                csv += `"${s.secName}","${s.spiName}","${s.ssGrade}","${s.secGrade}","${s.phone}","${s.present?'Yes':'No'}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'SundaySchool_Data.csv';
+            a.click();
+        }
+
+        render();
+    </script>
+</body>
+</html>
+ 
